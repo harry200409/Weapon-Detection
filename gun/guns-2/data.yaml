@@ -1,0 +1,12 @@
+names:
+- Handgun
+nc: 1
+roboflow:
+  license: CC BY 4.0
+  project: guns-zw6a4
+  url: https://universe.roboflow.com/detection-xflrf/guns-zw6a4/dataset/2
+  version: 2
+  workspace: detection-xflrf
+test: ../test/images
+train: guns-2/train/images
+val: guns-2/valid/images

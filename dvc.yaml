@@ -5,6 +5,6 @@ stages:
       - data/yolov5s.pt
       - knife_detection.py
     outs:
-      - detection_results
+      - detection_results/
     metrics:
       - metrics.json 

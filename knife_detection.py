@@ -2,10 +2,23 @@ import cv2
 import torch
 from ultralytics import YOLO
 import numpy as np
+import os
+import json
+import time
+
+# Create output directory
+os.makedirs('detection_results', exist_ok=True)
+
+# Initialize metrics
+metrics = {
+    'detection_accuracy': 0.0,
+    'average_confidence': 0.0,
+    'detection_time': 0.0
+}
 
 # Load the YOLOv5 model
 print("Loading YOLOv5 model...")
-model = YOLO('yolov5s.pt')
+model = YOLO('data/yolov5s.pt')
 
 # Set the model to evaluation mode
 model.eval()
@@ -36,6 +49,12 @@ KNIFE_CLASS_ID = 43
 
 print("Starting knife detection. Press 'q' to quit...")
 
+# Initialize detection statistics
+total_frames = 0
+knife_detections = 0
+total_confidence = 0.0
+start_time = time.time()
+
 while True:
     # Read frame from webcam
     ret, frame = cap.read()
@@ -43,6 +62,8 @@ while True:
         print("Error: Could not read frame")
         break
 
+    total_frames += 1
+    
     # Run YOLOv5 inference
     results = model(frame, conf=CONFIDENCE_THRESHOLD)
     
@@ -54,9 +75,14 @@ while True:
     confidences = result.boxes.conf.cpu().numpy()
     class_ids = result.boxes.cls.cpu().numpy().astype(int)
     
+    # Track knife detections in this frame
+    frame_knife_detections = 0
+    
     # Draw bounding boxes and labels only for knives
     for box, conf, class_id in zip(boxes, confidences, class_ids):
         if class_id == KNIFE_CLASS_ID:
+            frame_knife_detections += 1
+            total_confidence += float(conf)  # Convert numpy.float32 to Python float
             x1, y1, x2, y2 = map(int, box)
             
             # Draw bounding box
@@ -73,6 +99,12 @@ while True:
             
             # Draw text
             cv2.putText(frame, label, (x1, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+    
+    if frame_knife_detections > 0:
+        knife_detections += 1
+        # Save frame with detection
+        timestamp = time.strftime("%Y%m%d-%H%M%S")
+        cv2.imwrite(f'detection_results/knife_detection_{timestamp}.jpg', frame)
 
     # Display the frame
     cv2.imshow('Knife Detection', frame)
@@ -80,6 +112,20 @@ while True:
     # Break the loop if 'q' is pressed
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
+
+# Calculate metrics
+end_time = time.time()
+detection_time = float(end_time - start_time)  # Convert to Python float
+
+if total_frames > 0:
+    metrics['detection_accuracy'] = float(knife_detections / total_frames)  # Convert to Python float
+if knife_detections > 0:
+    metrics['average_confidence'] = float(total_confidence / knife_detections)  # Convert to Python float
+metrics['detection_time'] = detection_time
+
+# Save metrics
+with open('metrics.json', 'w') as f:
+    json.dump(metrics, f, indent=4)
 
 # Release resources
 print("Closing camera and cleaning up...")
