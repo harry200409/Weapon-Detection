@@ -15,6 +15,7 @@ A real-time weapon detection system using **YOLOv5** and **YOLOv8** for identify
 
 ##  Project Structure
 
+```text
 ├── gun/                  # Gun detection module
 │   ├── dataset/          # Gun detection dataset
 │   ├── yolov5/           # YOLOv5 implementation
@@ -24,8 +25,7 @@ A real-time weapon detection system using **YOLOv5** and **YOLOv8** for identify
 ├── gun_detection.py      # Gun detection script
 ├── knife_detection.py    # Knife detection script
 └── requirements.txt      # Project dependencies
-
-
+```
 ---
 
 ##  Prerequisites
